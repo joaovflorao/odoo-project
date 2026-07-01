@@ -1,0 +1,66 @@
+
+services:
+  odoo:
+    build:
+      context: ./odoo
+      args:
+        DB_VERSION: "15"
+        ODOO_VERSION: "16.0"
+        UID: "${UID:-1000}"
+        GID: "${GID:-1000}"
+    environment:
+      EMAIL_FROM: "smtp.example.com"
+      PGDATABASE: ${ODOO_DB_NAME:-devel}
+      PGUSER: ${ODOO_DB_USER:-odoo}
+      PROXY_MODE: "true"
+    tty: true
+    volumes:
+      - filestore:/var/lib/odoo
+    labels:
+      traefik.backend.buffering.retryExpression: IsNetworkError() && Attempts() < 5
+      traefik.docker.network: "inverseproxy_shared"
+      traefik.frontend.passHostHeader: "true"
+      traefik.port: "8069"
+
+  db:
+    image: ghcr.io/tecnativa/postgres-autoconf:15-alpine
+    shm_size: 4gb
+    environment:
+      POSTGRES_DB: ${ODOO_DB_NAME:-devel}
+      POSTGRES_USER: ${ODOO_DB_USER:-odoo}
+      PGDATA: "/var/lib/postgresql/data"
+      CONF_EXTRA: |
+        work_mem = 512MB
+    volumes:
+      - db:/var/lib/postgresql/data
+
+  smtpfake:
+    image: docker.io/mailhog/mailhog
+
+  smtpreal:
+    image: ghcr.io/docker-mailserver/docker-mailserver:13
+    hostname: "smtp.example.com"
+    stop_grace_period: 1m
+    volumes:
+      - mailconfig:/tmp/docker-mailserver
+      - maildata:/var/mail
+      - maillogs:/var/log/mail
+      - maillogssupervisord:/var/log/supervisor
+      - mailstate:/var/mail-state
+    cap_add:
+      - SYS_PTRACE
+    environment:
+      DEFAULT_RELAY_HOST: "[smtp.example.com]:587"
+      LOG_LEVEL: info
+      ENABLE_SRS: 1
+      ONE_DIR: 1
+      PERMIT_DOCKER: connected-networks
+      POSTFIX_INET_PROTOCOLS: ipv4
+      POSTFIX_MESSAGE_SIZE_LIMIT: 52428800 # 50 MiB
+      RELAY_HOST: "smtp.example.com"
+      RELAY_PORT: "587"
+      RELAY_USER: "odoo"
+      SMTP_ONLY: 1
+      SRS_DOMAINNAME: "example.com"
+      SRS_EXCLUDE_DOMAINS: "example.com"
+      SRS_SENDER_CLASSES: envelope_sender,header_sender
