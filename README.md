@@ -21,9 +21,12 @@ This project is a Doodba scaffolding. Check upstream docs on the matter:
 ```
 odoo-project/
 ├── odoo/
-│   └── custom/
+│   ├── custom/
+│   ├── entrypoint.d/          # Automation scripts (database/module initialization)
 │       └── src/
 │           ├── repos.yaml     # Git dependency configuration
+│           ├── odoo/          # Odoo Core (managed by repos.yaml)
+│           ├── private/       # Custom modules
 │           └── [modules]/     # OCA and OCB source modules
 ├── .env                       # Environment variables for local customization
 └── docker-compose.yml         # Service and infrastructure definition
@@ -58,7 +61,7 @@ To configure the environment for the first time, follow the steps below:
 
 ### Aggregate Repositories:
 Doodba uses git-aggregate to manage Odoo dependencies and OCA modules.
-Execute the following command to clonethe repositories defined in the repos.yaml file:
+Execute the following command to clone the repositories defined in the repos.yaml file:
 ```
 invoke git-aggregate
 ```
@@ -68,12 +71,6 @@ Start the services defined in the docker-compose.yml file:
 ```
 docker compose up -d
 ```
-
-### Initialize the Database:
-```
-docker compose exec odoo odoo -d devel -i base --stop-after-init
-```
-The service will be available on the port defined in your .env file (or the default 8069 port).
 
 ---
 
@@ -113,4 +110,10 @@ invoke git-aggregate
 and
 ```
 docker compose restart odoo
+```
+
+---
+## Install or Update modules
+```
+docker compose exec odoo odoo -d devel -u module1,module2 --stop-after-init
 ```
