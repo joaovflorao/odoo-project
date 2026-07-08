@@ -64,3 +64,4 @@ services:
       SRS_DOMAINNAME: "example.com"
       SRS_EXCLUDE_DOMAINS: "example.com"
       SRS_SENDER_CLASSES: envelope_sender,header_sender
+      INITDB_MODULES: "base,web"
