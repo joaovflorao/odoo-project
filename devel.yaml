@@ -44,7 +44,7 @@ services:
       WDB_SOCKET_SERVER: "wdb_internal"
       WDB_WEB_PORT: "${PORT_PREFIX:-16}984"
       # To avoid installing demo data export DOODBA_WITHOUT_DEMO=all
-      WITHOUT_DEMO: "${DOODBA_WITHOUT_DEMO-false}"
+      WITHOUT_DEMO: "${DOODBA_WITHOUT_DEMO-all}"
     volumes:
       - ./odoo/custom:/opt/odoo/custom:ro,z
       - ./odoo/auto:/opt/odoo/auto:rw,z
