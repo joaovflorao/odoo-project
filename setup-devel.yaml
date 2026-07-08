@@ -20,8 +20,8 @@ services:
         PIP_INSTALL_ODOO: "false"
         CLEAN: "false"
         COMPILE: "false"
-        UID: "${UID:-1000}"
-        GID: "${GID:-1000}"
+        UID: "${UID:-1001}"
+        GID: "${GID:-1001}"
     networks:
       - public
     volumes:
@@ -29,8 +29,8 @@ services:
     environment:
       DEPTH_DEFAULT: 100
       # XXX Export these variables before running setup to own the files
-      UID: "${DOODBA_GITAGGREGATE_UID:-1000}"
-      GID: "${DOODBA_GITAGGREGATE_GID:-1000}"
+      UID: "${DOODBA_GITAGGREGATE_UID:-1001}"
+      GID: "${DOODBA_GITAGGREGATE_GID:-1001}"
       UMASK: "$DOODBA_UMASK"
     user: root
     entrypoint: autoaggregate
